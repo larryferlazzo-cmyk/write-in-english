@@ -1,0 +1,2524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Write In English — Beginning ELL Writing Helper</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF8F5',
+            warmborder: '#E6E1D8',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-cream text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-200 selection:text-indigo-900">
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-warmborder sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Pencil & Book SVG Icon -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            Write In English
+          </h1>
+          <p class="text-xs sm:text-sm font-medium text-slate-500">
+            Beginning ELL Writing Helper &bull; Next-Word Ideas, Spelling &amp; Read Aloud
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Classroom Helper Pills -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Home Language Bilingual Gloss Selector -->
+        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200">
+          <span class="text-sm" aria-hidden="true">🌐</span>
+          <label for="home-language-select" class="sr-only">My Home Language</label>
+          <select
+            id="home-language-select"
+            class="bg-transparent text-indigo-900 text-xs sm:text-sm font-bold outline-none cursor-pointer"
+            title="Show translations in your home language"
+          >
+            <option value="none">English Only</option>
+            <option value="Spanish">Español (Spanish)</option>
+            <option value="Arabic">العربية (Arabic)</option>
+            <option value="Mandarin Chinese">中文 (Mandarin)</option>
+            <option value="Ukrainian">Українська (Ukrainian)</option>
+            <option value="Vietnamese">Tiếng Việt (Vietnamese)</option>
+            <option value="Dari">دری (Dari)</option>
+            <option value="Pashto">پښتو (Pashto)</option>
+            <option value="French">Français (French)</option>
+            <option value="Portuguese">Português (Portuguese)</option>
+            <option value="Tagalog">Tagalog</option>
+            <option value="Korean">한국어 (Korean)</option>
+          </select>
+        </div>
+
+        <button
+          id="btn-print-worksheet"
+          type="button"
+          class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer inline-flex items-center gap-1.5"
+          title="Print or Save PDF Worksheet"
+        >
+          <span aria-hidden="true">🖨️</span>
+          <span class="hidden sm:inline">Print / PDF</span>
+        </button>
+
+        <button
+          id="btn-sample-text"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          title="Load an example paragraph to test the tools"
+        >
+          Try Example
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT / PRIMARY COLUMN (7 cols on large screens): Writing Editor + 3-Word Predictor + Read Aloud -->
+      <div class="lg:col-span-7 flex flex-col gap-6">
+
+        <!-- 1. Writing Canvas Card -->
+        <section class="bg-white rounded-3xl border border-warmborder shadow-sm p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <label for="writing-area" class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span>Your Writing</span>
+              <span id="speaking-badge" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold animate-pulse">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217z"/></svg>
+                Reading Aloud...
+              </span>
+            </label>
+
+            <!-- Live Word & Sentence Counter + Goal Tracker -->
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold">
+              <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                <span id="word-count">0</span> words
+              </span>
+              <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                <span id="sentence-count">0</span> / <span id="goal-target-label">3</span> sentences
+              </span>
+              <button
+                id="btn-change-goal"
+                type="button"
+                class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition cursor-pointer"
+                title="Change sentence goal"
+              >
+                🎯 Goal
+              </button>
+            </div>
+          </div>
+
+          <!-- Visual Goal Progress Bar -->
+          <div class="mb-3">
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div id="goal-progress-bar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+            <p id="goal-celebration-msg" class="hidden mt-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">
+              🎉 Great job! You reached your writing goal! Keep going if you want!
+            </p>
+          </div>
+
+          <!-- Large Accessible Textarea -->
+          <div class="relative">
+            <textarea
+              id="writing-area"
+              rows="8"
+              class="w-full rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 bg-slate-50/40 focus:bg-white p-4 sm:p-5 text-lg sm:text-xl leading-relaxed text-slate-900 placeholder-slate-400 transition resize-y outline-none"
+              placeholder="Start typing here, or pick a Topic and Sentence Starter..."
+              spellcheck="false"
+            ></textarea>
+
+            <!-- Hidden Mirror Div for Exact Caret Coordinate Calculation -->
+            <div
+              id="caret-mirror"
+              aria-hidden="true"
+              class="pointer-events-none invisible fixed top-0 left-0 whitespace-pre-wrap break-words border-2 border-transparent p-4 sm:p-5 text-lg sm:text-xl leading-relaxed font-sans"
+            ></div>
+
+            <!-- Inline Floating Caret Dropdown Menu (Primary UI) -->
+            <div
+              id="caret-dropdown"
+              role="listbox"
+              aria-label="Next-word suggestions at cursor"
+              class="hidden absolute z-40 w-[300px] sm:w-[340px] max-w-[calc(100%-16px)] rounded-2xl bg-white border-2 border-indigo-500 shadow-2xl overflow-hidden transition-opacity duration-150"
+            >
+              <div class="px-3.5 py-2 bg-indigo-600 text-white flex items-center justify-between text-xs font-bold">
+                <span class="flex items-center gap-1.5">
+                  <span class="w-4 h-4 rounded bg-white/20 inline-flex items-center justify-center text-[11px]">3</span>
+                  Next-Word Ideas
+                </span>
+                <div class="flex items-center gap-2">
+                  <span class="hidden sm:inline text-[10px] font-medium text-indigo-100">&uarr;&darr; Enter &bull; Esc</span>
+                  <button
+                    id="btn-close-dropdown"
+                    type="button"
+                    class="w-5 h-5 rounded-md hover:bg-white/20 flex items-center justify-center text-white transition cursor-pointer"
+                    title="Close suggestions (Esc)"
+                    aria-label="Close suggestions"
+                  >
+                    &times;
+                  </button>
+                </div>
+              </div>
+              <div id="caret-dropdown-list" class="divide-y divide-slate-100 max-h-[290px] overflow-y-auto">
+                <!-- Populated dynamically with 3 suggestion items -->
+              </div>
+            </div>
+          </div>
+
+          <!-- One-Click Sentence Enders & Speak-to-Write Bar -->
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-2xl border border-slate-200/80">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-500 px-1.5">End Sentence:</span>
+              <button
+                type="button"
+                data-punct="."
+                class="btn-punct w-9 h-9 rounded-xl bg-white hover:bg-indigo-600 text-slate-800 hover:text-white border border-slate-300 font-extrabold text-lg shadow-2xs transition cursor-pointer"
+                title="Add a period (.)"
+              >.</button>
+              <button
+                type="button"
+                data-punct="?"
+                class="btn-punct w-9 h-9 rounded-xl bg-white hover:bg-indigo-600 text-slate-800 hover:text-white border border-slate-300 font-extrabold text-lg shadow-2xs transition cursor-pointer"
+                title="Add a question mark (?)"
+              >?</button>
+              <button
+                type="button"
+                data-punct="!"
+                class="btn-punct w-9 h-9 rounded-xl bg-white hover:bg-indigo-600 text-slate-800 hover:text-white border border-slate-300 font-extrabold text-lg shadow-2xs transition cursor-pointer"
+                title="Add an exclamation mark (!)"
+              >!</button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                id="btn-speak-to-write"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-300 text-xs font-bold shadow-2xs transition cursor-pointer"
+                title="Speak into your microphone to type English words"
+              >
+                <span id="mic-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                <span id="mic-label">🎙️ Speak to Write</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Read-Aloud Word Highlighting Preview Bar (Shown while speaking) -->
+          <div id="read-aloud-karaoke" class="hidden mt-3 p-3.5 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-base sm:text-lg leading-relaxed text-slate-800"></div>
+
+          <!-- Inline Clear Confirmation Bar (Hidden by default, replaces confirm()) -->
+          <div id="clear-confirm-bar" class="hidden mt-3 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-sm font-semibold text-rose-900">
+              Erase all your writing? This cannot be undone.
+            </p>
+            <div class="flex items-center gap-2">
+              <button
+                id="btn-confirm-clear"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition cursor-pointer"
+              >
+                Yes, Erase All
+              </button>
+              <button
+                id="btn-cancel-clear"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold transition cursor-pointer"
+              >
+                Keep Writing
+              </button>
+            </div>
+          </div>
+
+          <!-- Read Aloud & Editor Action Toolbar -->
+          <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <!-- TTS Controls -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="btn-read-all"
+                type="button"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-bold shadow-sm transition cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.984 5.984 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.983 3.983 0 00-1.172-2.828 1 1 0 010-1.415z" />
+                </svg>
+                <span>Read All</span>
+              </button>
+
+              <button
+                id="btn-read-last"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-sm font-bold transition cursor-pointer"
+              >
+                <span>Read Last Sentence</span>
+              </button>
+
+              <button
+                id="btn-stop-speech"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition cursor-pointer"
+              >
+                <svg class="w-4 h-4 text-rose-600" fill="currentColor" viewBox="0 0 20 20">
+                  <rect x="5" y="5" width="10" height="10" rx="1.5" />
+                </svg>
+                <span>Stop</span>
+              </button>
+
+              <!-- Speed Toggle -->
+              <button
+                id="btn-speed-toggle"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs sm:text-sm font-bold transition cursor-pointer"
+                title="Switch reading speed between Slow & Clear (0.75x) and Normal (1.0x)"
+              >
+                <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+                </svg>
+                <span id="speed-label">Slow &amp; Clear (0.75x)</span>
+              </button>
+            </div>
+
+            <!-- Copy & Clear Controls -->
+            <div class="flex items-center gap-2">
+              <button
+                id="btn-copy"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-bold transition cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span>Copy Text</span>
+              </button>
+
+              <button
+                id="btn-clear"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 text-sm font-semibold transition cursor-pointer"
+              >
+                <span>Clear</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Smart 3-Word Next-Word Predictor Card -->
+        <section id="docked-suggestions-section" class="bg-white rounded-3xl border border-warmborder shadow-sm p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 inline-flex items-center justify-center text-sm font-extrabold">3</span>
+                <span>Next-Word Ideas</span>
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Shows 3 easy words from the top 1,000 English words every 3 words you type. Click a word to add it!
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Display Mode Toggle: At Cursor / Below Box / Both -->
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="group" aria-label="Suggestion display position">
+                <button
+                  type="button"
+                  data-display-mode="cursor"
+                  class="btn-display-mode px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-indigo-700 shadow-xs"
+                >
+                  At Cursor
+                </button>
+                <button
+                  type="button"
+                  data-display-mode="below"
+                  class="btn-display-mode px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900"
+                >
+                  Below Box
+                </button>
+                <button
+                  type="button"
+                  data-display-mode="both"
+                  class="btn-display-mode px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900"
+                >
+                  Both
+                </button>
+              </div>
+
+              <!-- Auto-Suggest Every 3 Words Toggle -->
+              <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
+                <input id="toggle-auto-words" type="checkbox" checked class="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500 cursor-pointer" />
+                <span class="text-xs sm:text-sm font-semibold text-slate-700">Auto (Every 3 Words)</span>
+              </label>
+
+              <!-- Manual Trigger Button -->
+              <button
+                id="btn-suggest-words"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span>Suggest 3 Words</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress indicator toward next automatic 3-word trigger -->
+          <div class="mb-4 flex items-center justify-between text-xs font-medium text-slate-500 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-100">
+            <span id="word-trigger-status">Type 3 words on your own (or click "Suggest 3 Words") to see ideas.</span>
+            <div class="flex items-center gap-1.5" aria-hidden="true">
+              <span id="dot-1" class="w-2.5 h-2.5 rounded-full bg-slate-300 transition-colors"></span>
+              <span id="dot-2" class="w-2.5 h-2.5 rounded-full bg-slate-300 transition-colors"></span>
+              <span id="dot-3" class="w-2.5 h-2.5 rounded-full bg-slate-300 transition-colors"></span>
+            </div>
+          </div>
+
+          <!-- 3 Suggestion Cards Grid (Shown when displayMode is 'below' or 'both') -->
+          <div id="suggestions-container" class="hidden grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <!-- Initial Default Cards -->
+            <div class="suggestion-placeholder rounded-2xl border-2 border-dashed border-slate-200 p-4 text-center flex flex-col items-center justify-center min-h-[132px] bg-slate-50/50">
+              <span class="text-sm font-bold text-slate-400">Word Idea #1</span>
+              <span class="text-xs text-slate-400 mt-1">Appears automatically after 3 words</span>
+            </div>
+            <div class="suggestion-placeholder rounded-2xl border-2 border-dashed border-slate-200 p-4 text-center flex flex-col items-center justify-center min-h-[132px] bg-slate-50/50">
+              <span class="text-sm font-bold text-slate-400">Word Idea #2</span>
+              <span class="text-xs text-slate-400 mt-1">Includes simple meaning</span>
+            </div>
+            <div class="suggestion-placeholder rounded-2xl border-2 border-dashed border-slate-200 p-4 text-center flex flex-col items-center justify-center min-h-[132px] bg-slate-50/50">
+              <span class="text-sm font-bold text-slate-400">Word Idea #3</span>
+              <span class="text-xs text-slate-400 mt-1">Click speaker to listen</span>
+            </div>
+          </div>
+
+          <!-- Bilingual "What Word Do I Mean?" Helper -->
+          <div class="mt-4 pt-4 border-t border-slate-100">
+            <label for="word-finder-input" class="block text-xs font-bold text-slate-700 mb-1.5">
+              🔍 Need an English word? Type a word in your home language or describe it simply:
+            </label>
+            <div class="flex gap-2">
+              <input
+                id="word-finder-input"
+                type="text"
+                placeholder="e.g., hermano, مدرسة, or 'place where you buy food'..."
+                class="flex-1 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 px-3.5 py-2 text-sm text-slate-800 outline-none"
+              />
+              <button
+                id="btn-find-word"
+                type="button"
+                class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs sm:text-sm font-bold transition cursor-pointer shrink-0"
+              >
+                Find 3 Words
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT / SECONDARY COLUMN (5 cols on large screens): Accurate Spell Check + Topics & Sentence Starters -->
+      <div class="lg:col-span-5 flex flex-col gap-6">
+
+        <!-- 3. Accurate, Context-Aware Spell Check & Gentle Sentence Check Card -->
+        <section class="bg-white rounded-3xl border border-warmborder shadow-sm p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Smart Spell &amp; Sentence Check</span>
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Checks spelling, capital letters, and ending periods gently.
+              </p>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button
+                id="btn-sentence-check"
+                type="button"
+                class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition cursor-pointer"
+                title="Check capital letters and periods"
+              >
+                Aa. Check
+              </button>
+              <button
+                id="btn-check-spelling"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+              >
+                Check Spelling
+              </button>
+            </div>
+          </div>
+
+          <!-- Gentle Capitalization & Period Check Banner -->
+          <div id="sentence-check-results" class="hidden mb-3"></div>
+
+          <!-- Spell Check Status & Results Container -->
+          <div id="spellcheck-results" class="mt-3">
+            <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+              <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-bold">Spelling looks great!</p>
+                <p class="text-xs text-emerald-700">We check your spelling automatically as you write.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Writing Topics & Scaffolded Sentence Starters Card -->
+        <section class="bg-white rounded-3xl border border-warmborder shadow-sm p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">
+                Topics &amp; Sentence Starters
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Pick a topic, then click a sentence starter to add it to your writing.
+              </p>
+            </div>
+
+            <button
+              id="btn-surprise-topic"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              <span>🎲 Surprise Topic</span>
+            </button>
+          </div>
+
+          <!-- Topic Selector Pills -->
+          <div id="topics-grid" class="grid grid-cols-2 gap-2 mb-4">
+            <!-- Populated via JavaScript -->
+          </div>
+
+          <!-- Active Topic Sentence Starters Box -->
+          <div class="rounded-2xl bg-indigo-50/70 border border-indigo-100 p-3.5 sm:p-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 id="active-topic-title" class="text-sm font-extrabold text-indigo-950">
+                Starters for: My Family &amp; Home
+              </h3>
+              <span class="text-[11px] font-semibold text-indigo-700 bg-white px-2 py-0.5 rounded-full border border-indigo-100">
+                Click to insert
+              </span>
+            </div>
+
+            <div id="starters-list" class="flex flex-col gap-2">
+              <!-- Populated via JavaScript -->
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Personal Word Bank ("My Words") & Lesson Vocabulary Card -->
+        <section class="bg-white rounded-3xl border border-warmborder shadow-sm p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-1.5">
+                <span aria-hidden="true">⭐</span>
+                <span>My Word Bank &amp; Lesson Words</span>
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Click any saved word to add it to your writing, or add today's class words.
+              </p>
+            </div>
+          </div>
+
+          <!-- Add Custom / Teacher Lesson Word Input -->
+          <div class="flex gap-2 mb-3">
+            <input
+              id="custom-word-input"
+              type="text"
+              placeholder="Add class word (e.g., community, helpful)..."
+              class="flex-1 rounded-xl border border-slate-300 focus:border-indigo-500 px-3 py-1.5 text-xs sm:text-sm text-slate-800 outline-none"
+            />
+            <button
+              id="btn-add-custom-word"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold transition cursor-pointer shrink-0"
+            >
+              + Save Word
+            </button>
+          </div>
+
+          <!-- Saved Words Chips -->
+          <div id="word-bank-list" class="flex flex-wrap gap-2">
+            <!-- Populated via JavaScript -->
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Printable Worksheet Overlay Modal -->
+  <div id="print-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-5">
+        <h3 class="text-xl font-extrabold text-slate-900">Student Writing Worksheet</h3>
+        <button id="btn-close-print-modal" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">&times;</button>
+      </div>
+      <div id="printable-sheet" class="space-y-4 text-slate-900">
+        <div class="grid grid-cols-2 gap-4 text-sm border-b border-slate-300 pb-3">
+          <div><span class="font-bold">Name:</span> _______________________</div>
+          <div><span class="font-bold">Date:</span> <span id="print-date"></span></div>
+          <div class="col-span-2"><span class="font-bold">Topic:</span> <span id="print-topic"></span></div>
+        </div>
+        <div id="print-body-text" class="min-h-[200px] text-lg leading-relaxed whitespace-pre-wrap font-sans pt-2"></div>
+        <div class="pt-4 border-t border-slate-200 text-xs text-slate-500 flex justify-between">
+          <span id="print-stats"></span>
+          <span>Created with Write In English</span>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2">
+        <button id="btn-cancel-print" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold cursor-pointer">Close</button>
+        <button id="btn-trigger-window-print" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm cursor-pointer">🖨️ Print / Save as PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-warmborder py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+      <p>Built for Beginning English Language Learners &bull; Designed for Chromebooks, Tablets &amp; Desktops</p>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btn-copy-class-link"
+          type="button"
+          class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold transition cursor-pointer"
+          title="Copy a link with your current topic and saved class words"
+        >
+          🔗 Copy Class Link
+        </button>
+        <button
+          id="btn-toggle-ai-key"
+          type="button"
+          class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-semibold transition cursor-pointer"
+          title="Optional: Add a free Gemini API key for extra AI power"
+        >
+          🔑 Teacher AI Key (Optional)
+        </button>
+      </div>
+    </div>
+
+    <!-- Optional Teacher AI Key Drawer -->
+    <div id="ai-key-drawer" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-3 pt-3 border-t border-slate-100">
+      <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <p class="text-slate-600">
+          <strong>Good news:</strong> This tool already works 100% offline with no API key! Optionally paste a free Gemini API key (saved only on this device):
+        </p>
+        <div class="flex items-center gap-2">
+          <input
+            id="teacher-api-key-input"
+            type="password"
+            placeholder="AIzaSy..."
+            class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800 outline-none w-52"
+          />
+          <button
+            id="btn-save-api-key"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold cursor-pointer"
+          >
+            Save Key
+          </button>
+          <button
+            id="btn-clear-api-key"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-300 font-semibold cursor-pointer"
+          >
+            Remove
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * WRITE IN ENGLISH — BEGINNING ELL WRITING HELPER
+     * Core Application Logic:
+     * 1. Curated ELL Topics & Scaffolded Sentence Starters
+     * 2. Standalone Offline Top-1,000 ELL Word Engine + Optional Gemini AI
+     * 3. Offline & AI-Enhanced Context Spell Checker
+     * 4. Web Speech API (TTS Read Aloud & Speech-to-Text) + Shareable Class Links
+     * =========================================================================
+     */
+
+    const apiKey = "";
+    const GEMINI_MODEL = "gemini-3-flash-preview";
+
+    function getActiveApiKey() {
+      if (apiKey && apiKey.trim()) return apiKey.trim();
+      try {
+        return (localStorage.getItem("ell_helper_gemini_key") || "").trim();
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function getGeminiEndpoint() {
+      const key = getActiveApiKey();
+      return `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${key}`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. CURRICULUM DATA: 8 RELATABLE BEGINNING ELL TOPICS & SENTENCE STARTERS
+    // -------------------------------------------------------------------------
+    const ELL_TOPICS = [
+      {
+        id: "family",
+        icon: "🏠",
+        title: "My Family & Home",
+        starters: [
+          "In my family, there are ",
+          "I live in a house with ",
+          "My mother is very kind because ",
+          "My father likes to ",
+          "At home, we like to eat ",
+          "My favorite room in my home is ",
+          "On weekends, my family and I "
+        ]
+      },
+      {
+        id: "food",
+        icon: "🍎",
+        title: "My Favorite Food",
+        starters: [
+          "My favorite food is ",
+          "I love to eat it because ",
+          "For breakfast, I usually eat ",
+          "My mother makes delicious ",
+          "It tastes very ",
+          "When I am hungry, I like to ",
+          "In my country, people like to eat "
+        ]
+      },
+      {
+        id: "school",
+        icon: "🎒",
+        title: "My School Day",
+        starters: [
+          "Every morning, I go to school by ",
+          "My favorite class at school is ",
+          "I like my teacher because ",
+          "At school, I am learning how to ",
+          "During lunch time, I sit with ",
+          "After school, I always ",
+          "English class helps me to "
+        ]
+      },
+      {
+        id: "weekend",
+        icon: "☀️",
+        title: "My Weekend",
+        starters: [
+          "On Saturday morning, I like to ",
+          "Last weekend, I went to ",
+          "On Sunday, my family ",
+          "I feel very happy on the weekend because ",
+          "Sometimes I play ",
+          "In the afternoon, I like to rest and ",
+          "My favorite thing to do on weekends is "
+        ]
+      },
+      {
+        id: "place",
+        icon: "🌳",
+        title: "A Place I Like",
+        starters: [
+          "A place I really like is ",
+          "I like going there because ",
+          "When I am there, I can see ",
+          "It is a very quiet and ",
+          "I usually go there with ",
+          "The weather there is often ",
+          "I feel peaceful when I visit "
+        ]
+      },
+      {
+        id: "friend",
+        icon: "🤝",
+        title: "My Best Friend",
+        starters: [
+          "My best friend's name is ",
+          "We met at ",
+          "My friend is very funny and ",
+          "Together, we like to ",
+          "My friend helps me when ",
+          "We like to talk about ",
+          "I am glad to have a friend who "
+        ]
+      },
+      {
+        id: "hobbies",
+        icon: "⚽",
+        title: "My Hobbies & Sports",
+        starters: [
+          "In my free time, I enjoy ",
+          "My favorite sport to play is ",
+          "I started doing this hobby when ",
+          "I like to listen to music because ",
+          "Playing sports makes me feel ",
+          "I practice this every ",
+          "One day, I want to learn how to "
+        ]
+      },
+      {
+        id: "dreams",
+        icon: "🌟",
+        title: "My Future Dreams",
+        starters: [
+          "When I grow up, I want to be ",
+          "In the future, I hope to ",
+          "I am working hard in school so I can ",
+          "One place I want to visit is ",
+          "I want to help people by ",
+          "Learning English will help me ",
+          "My biggest dream in life is to "
+        ]
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. APPLICATION STATE & DOM REFERENCES
+    // -------------------------------------------------------------------------
+    const state = {
+      selectedTopicId: "family",
+      speechRate: 0.75,
+      displayMode: "cursor",
+      homeLanguage: "none",
+      sentenceGoal: 3,
+      savedWords: [
+        { word: "because", emoji: "💡", gloss: "tells why" },
+        { word: "together", emoji: "🤝", gloss: "with each other" },
+        { word: "favorite", emoji: "⭐", gloss: "liked the most" }
+      ],
+      isListeningMic: false,
+      recognition: null,
+      currentSuggestions: [],
+      highlightedIndex: 0,
+      isDropdownOpen: false,
+      lastSuggestedWordCount: 0,
+      typedWordsSinceTrigger: 0,
+      isFetchingWords: false,
+      isFetchingSpelling: false,
+      spellCheckTimer: null,
+      lastCheckedText: ""
+    };
+
+    const dom = {
+      writingArea: document.getElementById("writing-area"),
+      homeLanguageSelect: document.getElementById("home-language-select"),
+      btnPrintWorksheet: document.getElementById("btn-print-worksheet"),
+      printModal: document.getElementById("print-modal"),
+      btnClosePrintModal: document.getElementById("btn-close-print-modal"),
+      btnCancelPrint: document.getElementById("btn-cancel-print"),
+      btnTriggerWindowPrint: document.getElementById("btn-trigger-window-print"),
+      btnCopyClassLink: document.getElementById("btn-copy-class-link"),
+      btnToggleAiKey: document.getElementById("btn-toggle-ai-key"),
+      aiKeyDrawer: document.getElementById("ai-key-drawer"),
+      teacherApiKeyInput: document.getElementById("teacher-api-key-input"),
+      btnSaveApiKey: document.getElementById("btn-save-api-key"),
+      btnClearApiKey: document.getElementById("btn-clear-api-key"),
+      printDate: document.getElementById("print-date"),
+      printTopic: document.getElementById("print-topic"),
+      printBodyText: document.getElementById("print-body-text"),
+      printStats: document.getElementById("print-stats"),
+      goalTargetLabel: document.getElementById("goal-target-label"),
+      btnChangeGoal: document.getElementById("btn-change-goal"),
+      goalProgressBar: document.getElementById("goal-progress-bar"),
+      goalCelebrationMsg: document.getElementById("goal-celebration-msg"),
+      punctButtons: document.querySelectorAll(".btn-punct"),
+      btnSpeakToWrite: document.getElementById("btn-speak-to-write"),
+      micDot: document.getElementById("mic-dot"),
+      micLabel: document.getElementById("mic-label"),
+      wordFinderInput: document.getElementById("word-finder-input"),
+      btnFindWord: document.getElementById("btn-find-word"),
+      btnSentenceCheck: document.getElementById("btn-sentence-check"),
+      sentenceCheckResults: document.getElementById("sentence-check-results"),
+      customWordInput: document.getElementById("custom-word-input"),
+      btnAddCustomWord: document.getElementById("btn-add-custom-word"),
+      wordBankList: document.getElementById("word-bank-list"),
+      caretMirror: document.getElementById("caret-mirror"),
+      caretDropdown: document.getElementById("caret-dropdown"),
+      caretDropdownList: document.getElementById("caret-dropdown-list"),
+      btnCloseDropdown: document.getElementById("btn-close-dropdown"),
+      readAloudKaraoke: document.getElementById("read-aloud-karaoke"),
+      displayModeButtons: document.querySelectorAll(".btn-display-mode"),
+      wordCount: document.getElementById("word-count"),
+      sentenceCount: document.getElementById("sentence-count"),
+      speakingBadge: document.getElementById("speaking-badge"),
+      clearConfirmBar: document.getElementById("clear-confirm-bar"),
+      btnConfirmClear: document.getElementById("btn-confirm-clear"),
+      btnCancelClear: document.getElementById("btn-cancel-clear"),
+      btnReadAll: document.getElementById("btn-read-all"),
+      btnReadLast: document.getElementById("btn-read-last"),
+      btnStopSpeech: document.getElementById("btn-stop-speech"),
+      btnSpeedToggle: document.getElementById("btn-speed-toggle"),
+      speedLabel: document.getElementById("speed-label"),
+      btnCopy: document.getElementById("btn-copy"),
+      btnClear: document.getElementById("btn-clear"),
+      btnSampleText: document.getElementById("btn-sample-text"),
+      toggleAutoWords: document.getElementById("toggle-auto-words"),
+      btnSuggestWords: document.getElementById("btn-suggest-words"),
+      wordTriggerStatus: document.getElementById("word-trigger-status"),
+      dot1: document.getElementById("dot-1"),
+      dot2: document.getElementById("dot-2"),
+      dot3: document.getElementById("dot-3"),
+      suggestionsContainer: document.getElementById("suggestions-container"),
+      btnCheckSpelling: document.getElementById("btn-check-spelling"),
+      spellcheckResults: document.getElementById("spellcheck-results"),
+      topicsGrid: document.getElementById("topics-grid"),
+      activeTopicTitle: document.getElementById("active-topic-title"),
+      startersList: document.getElementById("starters-list"),
+      btnSurpriseTopic: document.getElementById("btn-surprise-topic"),
+      toastContainer: document.getElementById("toast-container")
+    };
+
+    // -------------------------------------------------------------------------
+    // 3. UTILITY FUNCTIONS (TOASTS, COUNTERS, HTML ESCAPING, API BACKOFF)
+    // -------------------------------------------------------------------------
+    function showToast(message, type = "info") {
+      const toast = document.createElement("div");
+      const colors = {
+        info: "bg-slate-900 text-white border-slate-700",
+        success: "bg-emerald-700 text-white border-emerald-600",
+        warning: "bg-amber-600 text-white border-amber-500"
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-lg text-sm font-semibold flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      dom.toastContainer.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function countWords(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return 0;
+      return trimmed.split(/\s+/).filter(Boolean).length;
+    }
+
+    function countSentences(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return 0;
+      const matches = trimmed.match(/[^.!?]+[.!?]+/g);
+      const completed = matches ? matches.length : 0;
+      const remainder = trimmed.replace(/[^.!?]+[.!?]+/g, "").trim();
+      return completed + (remainder.length > 0 ? 1 : 0);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    async function fetchGeminiWithBackoff(payload, maxRetries = 2) {
+      const endpoint = getGeminiEndpoint();
+      if (endpoint.endsWith("key=")) {
+        throw new Error("NO_API_KEY");
+      }
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+          const textOutput = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!textOutput) {
+            throw new Error("Empty model response");
+          }
+          return JSON.parse(textOutput);
+        } catch (err) {
+          if (attempt === maxRetries) {
+            throw err;
+          }
+          await new Promise((resolve) => setTimeout(resolve, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. TEXT-TO-SPEECH (READ ALOUD) WITH SPEED CONTROL & WORD HIGHLIGHTING
+    // -------------------------------------------------------------------------
+    function renderKaraokeWords(text, activeCharIndex) {
+      dom.readAloudKaraoke.classList.remove("hidden");
+
+      const tokens = [];
+      const regex = /(\S+|\s+)/g;
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+        tokens.push({
+          text: match[0],
+          start: match.index,
+          end: match.index + match[0].length,
+          isWord: /\S/.test(match[0])
+        });
+      }
+
+      dom.readAloudKaraoke.innerHTML = tokens
+        .map((tok) => {
+          if (!tok.isWord) return escapeHtml(tok.text);
+          const isCurrent = activeCharIndex >= tok.start && activeCharIndex < tok.end;
+          return isCurrent
+            ? `<span class="bg-amber-300 text-slate-950 font-extrabold px-1.5 py-0.5 rounded-lg shadow-2xs transition-colors">${escapeHtml(tok.text)}</span>`
+            : `<span>${escapeHtml(tok.text)}</span>`;
+        })
+        .join("");
+    }
+
+    function speakText(text, customRate = null, enableHighlight = false) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Sorry, your browser does not support Read Aloud.", "warning");
+        return;
+      }
+
+      const cleanText = (text || "").trim();
+      if (!cleanText) {
+        showToast("Type some words first so I can read them aloud!", "info");
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.lang = "en-US";
+      utterance.rate = customRate !== null ? customRate : state.speechRate;
+      utterance.pitch = 1.0;
+
+      const voices = window.speechSynthesis.getVoices();
+      const preferredVoice =
+        voices.find((v) => v.lang === "en-US" && (v.name.includes("Google") || v.name.includes("Natural") || v.name.includes("Samantha"))) ||
+        voices.find((v) => v.lang.startsWith("en-"));
+      if (preferredVoice) {
+        utterance.voice = preferredVoice;
+      }
+
+      utterance.onstart = () => {
+        dom.speakingBadge.classList.remove("hidden");
+        dom.speakingBadge.classList.add("inline-flex");
+        if (enableHighlight) {
+          renderKaraokeWords(cleanText, 0);
+        }
+      };
+
+      utterance.onboundary = (event) => {
+        if (enableHighlight && event.name === "word") {
+          renderKaraokeWords(cleanText, event.charIndex);
+        }
+      };
+
+      utterance.onend = () => {
+        dom.speakingBadge.classList.add("hidden");
+        dom.speakingBadge.classList.remove("inline-flex");
+        dom.readAloudKaraoke.classList.add("hidden");
+      };
+
+      utterance.onerror = () => {
+        dom.speakingBadge.classList.add("hidden");
+        dom.speakingBadge.classList.remove("inline-flex");
+        dom.readAloudKaraoke.classList.add("hidden");
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      dom.speakingBadge.classList.add("hidden");
+      dom.speakingBadge.classList.remove("inline-flex");
+      dom.readAloudKaraoke.classList.add("hidden");
+    }
+
+    function getLastSentence(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return "";
+      const sentences = trimmed.match(/[^.!?]+[.!?]*/g);
+      if (!sentences || sentences.length === 0) return trimmed;
+      return sentences[sentences.length - 1].trim();
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. SMART 3-WORD NEXT-WORD PREDICTOR (CARET DROPDOWN + DOCKED CARDS)
+    // -------------------------------------------------------------------------
+    function setDisplayMode(mode) {
+      state.displayMode = mode;
+
+      dom.displayModeButtons.forEach((btn) => {
+        const isActive = btn.dataset.displayMode === mode;
+        if (isActive) {
+          btn.className = "btn-display-mode px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-indigo-700 shadow-xs";
+        } else {
+          btn.className = "btn-display-mode px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900";
+        }
+      });
+
+      if (mode === "below" || mode === "both") {
+        dom.suggestionsContainer.classList.remove("hidden");
+        dom.suggestionsContainer.classList.add("grid");
+      } else {
+        dom.suggestionsContainer.classList.add("hidden");
+        dom.suggestionsContainer.classList.remove("grid");
+      }
+
+      if (mode === "below") {
+        hideCaretDropdown();
+      } else if (state.currentSuggestions.length > 0 && state.isDropdownOpen) {
+        showCaretDropdown();
+      }
+    }
+
+    function positionCaretDropdown() {
+      const ta = dom.writingArea;
+      const mirror = dom.caretMirror;
+      const dropdown = dom.caretDropdown;
+
+      const computed = window.getComputedStyle(ta);
+      const propsToCopy = [
+        "boxSizing",
+        "width",
+        "fontFamily",
+        "fontSize",
+        "fontWeight",
+        "fontStyle",
+        "letterSpacing",
+        "textTransform",
+        "wordSpacing",
+        "textIndent",
+        "lineHeight",
+        "paddingTop",
+        "paddingRight",
+        "paddingBottom",
+        "paddingLeft",
+        "borderTopWidth",
+        "borderRightWidth",
+        "borderBottomWidth",
+        "borderLeftWidth"
+      ];
+      propsToCopy.forEach((prop) => {
+        mirror.style[prop] = computed[prop];
+      });
+
+      const caretIndex = ta.selectionEnd ?? ta.value.length;
+      const textBeforeCaret = ta.value.substring(0, caretIndex);
+
+      mirror.textContent = textBeforeCaret;
+      const caretSpan = document.createElement("span");
+      caretSpan.textContent = "\u200b";
+      mirror.appendChild(caretSpan);
+
+      const lineHeight = parseFloat(computed.lineHeight) || 28;
+      const rawLeft = caretSpan.offsetLeft - ta.scrollLeft;
+      const rawTop = caretSpan.offsetTop - ta.scrollTop + lineHeight + 6;
+
+      const containerWidth = ta.offsetWidth;
+      const dropdownWidth = Math.min(340, containerWidth - 16);
+      dropdown.style.width = `${dropdownWidth}px`;
+
+      const clampedLeft = Math.max(8, Math.min(rawLeft, containerWidth - dropdownWidth - 8));
+      const maxTop = Math.max(44, ta.offsetHeight - 16);
+      const clampedTop = Math.max(36, Math.min(rawTop, maxTop));
+
+      dropdown.style.left = `${clampedLeft}px`;
+      dropdown.style.top = `${clampedTop}px`;
+    }
+
+    function showCaretDropdown() {
+      if (state.displayMode === "below") return;
+      state.isDropdownOpen = true;
+      dom.caretDropdown.classList.remove("hidden");
+      positionCaretDropdown();
+    }
+
+    function hideCaretDropdown() {
+      state.isDropdownOpen = false;
+      dom.caretDropdown.classList.add("hidden");
+    }
+
+    function updateDropdownHighlight() {
+      const items = dom.caretDropdownList.querySelectorAll("[data-suggestion-index]");
+      items.forEach((el, idx) => {
+        if (idx === state.highlightedIndex) {
+          el.classList.add("bg-indigo-50", "ring-2", "ring-inset", "ring-indigo-500");
+          el.setAttribute("aria-selected", "true");
+          el.scrollIntoView({ block: "nearest" });
+        } else {
+          el.classList.remove("bg-indigo-50", "ring-2", "ring-inset", "ring-indigo-500");
+          el.setAttribute("aria-selected", "false");
+        }
+      });
+    }
+
+    function updateWordProgressDots(wordsTyped) {
+      const progress = Math.min(3, Math.max(0, state.typedWordsSinceTrigger));
+
+      [dom.dot1, dom.dot2, dom.dot3].forEach((dot, idx) => {
+        if (idx < progress) {
+          dot.classList.remove("bg-slate-300");
+          dot.classList.add("bg-indigo-600");
+        } else {
+          dot.classList.remove("bg-indigo-600");
+          dot.classList.add("bg-slate-300");
+        }
+      });
+
+      if (wordsTyped === 0 && progress === 0) {
+        dom.wordTriggerStatus.textContent = 'Type 3 words on your own (or click "Suggest 3 Words") to see ideas.';
+      } else if (progress >= 3 || state.isDropdownOpen) {
+        dom.wordTriggerStatus.textContent = "Showing 3 next-word ideas! Pick one or keep typing.";
+      } else {
+        const remaining = 3 - progress;
+        dom.wordTriggerStatus.textContent = `Type ${remaining} more ${remaining === 1 ? "word" : "words"} on your own for next-word ideas.`;
+      }
+    }
+
+    function renderSuggestionLoading() {
+      dom.suggestionsContainer.innerHTML = [1, 2, 3]
+        .map(
+          () => `
+          <div class="rounded-2xl border border-indigo-100 bg-indigo-50/40 p-4 min-h-[142px] flex flex-col justify-between animate-pulse">
+            <div class="flex justify-between items-center">
+              <div class="h-6 w-20 bg-indigo-200/70 rounded-lg"></div>
+              <div class="h-7 w-7 bg-indigo-200/70 rounded-full"></div>
+            </div>
+            <div class="h-4 w-24 bg-slate-200 rounded mt-2"></div>
+            <div class="space-y-1.5 mt-3">
+              <div class="h-3 w-full bg-slate-200 rounded"></div>
+              <div class="h-3 w-4/5 bg-slate-200 rounded"></div>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      if (state.displayMode !== "below") {
+        dom.caretDropdownList.innerHTML = [1, 2, 3]
+          .map(
+            () => `
+            <div class="p-3 animate-pulse flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <div class="h-5 w-20 bg-indigo-100 rounded"></div>
+                <div class="h-6 w-6 bg-slate-100 rounded-full"></div>
+              </div>
+              <div class="h-3 w-4/5 bg-slate-100 rounded"></div>
+            </div>
+          `
+          )
+          .join("");
+        showCaretDropdown();
+      }
+    }
+
+    function renderCaretDropdownItems(suggestions) {
+      dom.caretDropdownList.innerHTML = "";
+      state.highlightedIndex = 0;
+
+      suggestions.slice(0, 3).forEach((item, idx) => {
+        const word = String(item.word || "").trim();
+        const emoji = String(item.emoji || "").trim();
+        const translation = String(item.translation || "").trim();
+        const pos = String(item.partOfSpeech || "helpful word").trim();
+        const explanation = String(item.explanation || "").trim();
+        const isSaved = state.savedWords.some((w) => w.word.toLowerCase() === word.toLowerCase());
+
+        const row = document.createElement("div");
+        row.setAttribute("role", "option");
+        row.setAttribute("data-suggestion-index", String(idx));
+        row.setAttribute("aria-selected", idx === 0 ? "true" : "false");
+        row.className = `p-3 hover:bg-indigo-50/80 transition cursor-pointer select-none flex items-start justify-between gap-2 ${
+          idx === 0 ? "bg-indigo-50 ring-2 ring-inset ring-indigo-500" : "bg-white"
+        }`;
+
+        row.addEventListener("mouseenter", () => {
+          state.highlightedIndex = idx;
+          updateDropdownHighlight();
+        });
+
+        row.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+        });
+
+        row.addEventListener("click", (e) => {
+          if (e.target.closest(".btn-speak-dropdown-word") || e.target.closest(".btn-star-dropdown-word")) return;
+          appendWordToWriting(word);
+        });
+
+        const translationBadge =
+          state.homeLanguage !== "none" && translation
+            ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold">${escapeHtml(translation)}</span>`
+            : "";
+
+        row.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${emoji ? `<span class="text-base" aria-hidden="true">${escapeHtml(emoji)}</span>` : ""}
+              <span class="text-lg font-extrabold text-indigo-700 leading-tight">
+                ${escapeHtml(word)}
+              </span>
+              ${translationBadge}
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">
+                ${escapeHtml(pos)}
+              </span>
+            </div>
+            <p class="mt-1 text-xs text-slate-600 font-medium leading-snug">
+              ${escapeHtml(explanation)}
+            </p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              class="btn-star-dropdown-word w-7 h-7 rounded-full ${isSaved ? "bg-amber-100 text-amber-600" : "bg-slate-100 text-slate-400 hover:text-amber-500"} flex items-center justify-center transition cursor-pointer text-sm"
+              title="Save to My Word Bank"
+              aria-label="Save ${escapeHtml(word)} to My Word Bank"
+            >
+              ${isSaved ? "★" : "☆"}
+            </button>
+            <button
+              type="button"
+              class="btn-speak-dropdown-word w-8 h-8 rounded-full bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white flex items-center justify-center transition cursor-pointer"
+              title="Listen to '${escapeHtml(word)}'"
+              aria-label="Listen to ${escapeHtml(word)}"
+            >
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414z" />
+              </svg>
+            </button>
+          </div>
+        `;
+
+        const starBtn = row.querySelector(".btn-star-dropdown-word");
+        starBtn.addEventListener("mousedown", (e) => e.preventDefault());
+        starBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleWordInBank(word, emoji, translation || explanation);
+          renderSuggestionCards(state.currentSuggestions);
+        });
+
+        const speakBtn = row.querySelector(".btn-speak-dropdown-word");
+        speakBtn.addEventListener("mousedown", (e) => e.preventDefault());
+        speakBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          speakText(word, 0.75, false);
+        });
+
+        dom.caretDropdownList.appendChild(row);
+      });
+
+      if (state.displayMode !== "below") {
+        showCaretDropdown();
+      }
+    }
+
+    function renderSuggestionCards(suggestions) {
+      if (!Array.isArray(suggestions) || suggestions.length === 0) return;
+      state.currentSuggestions = suggestions.slice(0, 3);
+
+      renderCaretDropdownItems(state.currentSuggestions);
+
+      dom.suggestionsContainer.innerHTML = "";
+      state.currentSuggestions.forEach((item) => {
+        const word = String(item.word || "").trim();
+        const emoji = String(item.emoji || "").trim();
+        const translation = String(item.translation || "").trim();
+        const pos = String(item.partOfSpeech || "helpful word").trim();
+        const explanation = String(item.explanation || "").trim();
+        const isSaved = state.savedWords.some((w) => w.word.toLowerCase() === word.toLowerCase());
+
+        const card = document.createElement("div");
+        card.className =
+          "group relative rounded-2xl border-2 border-indigo-100 hover:border-indigo-500 bg-white hover:bg-indigo-50/40 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between cursor-pointer select-none";
+
+        card.addEventListener("click", (e) => {
+          if (e.target.closest(".btn-speak-word") || e.target.closest(".btn-star-card-word")) return;
+          appendWordToWriting(word);
+        });
+
+        const translationPill =
+          state.homeLanguage !== "none" && translation
+            ? `<span class="inline-block mt-1.5 ml-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">${escapeHtml(translation)}</span>`
+            : "";
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-xl sm:text-2xl font-extrabold text-indigo-700 group-hover:text-indigo-800 tracking-tight break-words">
+                ${emoji ? `<span class="mr-1" aria-hidden="true">${escapeHtml(emoji)}</span>` : ""}${escapeHtml(word)}
+              </span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  class="btn-star-card-word w-7 h-7 rounded-full ${isSaved ? "bg-amber-100 text-amber-600" : "bg-slate-100 text-slate-400 hover:text-amber-500"} flex items-center justify-center transition cursor-pointer text-sm"
+                  title="Save to My Word Bank"
+                >
+                  ${isSaved ? "★" : "☆"}
+                </button>
+                <button
+                  type="button"
+                  class="btn-speak-word w-8 h-8 rounded-full bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white flex items-center justify-center transition cursor-pointer"
+                  title="Listen to '${escapeHtml(word)}'"
+                  aria-label="Listen to ${escapeHtml(word)}"
+                >
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div>
+              <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold tracking-wide">
+                ${escapeHtml(pos)}
+              </span>
+              ${translationPill}
+            </div>
+          </div>
+          <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-snug font-medium">
+            ${escapeHtml(explanation)}
+          </p>
+        `;
+
+        const starBtn = card.querySelector(".btn-star-card-word");
+        starBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleWordInBank(word, emoji, translation || explanation);
+          renderSuggestionCards(state.currentSuggestions);
+        });
+
+        const speakBtn = card.querySelector(".btn-speak-word");
+        speakBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          speakText(word, 0.75, false);
+        });
+
+        dom.suggestionsContainer.appendChild(card);
+      });
+    }
+
+    function getLocalFallbackSuggestions(text, customMeaningQuery = "") {
+      const OFFLINE_TRANSLATIONS = {
+        Spanish: {
+          I: "yo", My: "mi", Today: "hoy", like: "gustar", have: "tener", want: "querer",
+          is: "es / está", likes: "le gusta", has: "tiene", go: "ir", eat: "comer", help: "ayudar",
+          good: "bueno", happy: "feliz", nice: "amable", and: "y", because: "porque", with: "con",
+          family: "familia", friend: "amigo", school: "escuela", food: "comida", house: "casa",
+          mother: "madre", father: "padre", teacher: "maestro/a", water: "agua", play: "jugar",
+          learn: "aprender", love: "amar", very: "muy", people: "personas", time: "tiempo",
+          home: "hogar", the: "el / la"
+        },
+        Arabic: {
+          I: "أنا", My: "لي / خاصتي", Today: "اليوم", like: "أحب", have: "أملك", want: "أريد",
+          is: "يكون", likes: "يحب", has: "يملك", go: "يذهب", eat: "يأكل", help: "يساعد",
+          good: "جيد", happy: "سعيد", nice: "لطيف", and: "و", because: "لأن", with: "مع",
+          family: "عائلة", friend: "صديق", school: "مدرسة", food: "طعام", house: "بيت",
+          mother: "أم", father: "أب", teacher: "معلم", water: "ماء", play: "يلعب", home: "منزل"
+        },
+        "Mandarin Chinese": {
+          I: "我", My: "我的", Today: "今天", like: "喜欢", have: "有", want: "想要",
+          is: "是", likes: "喜欢", has: "有", go: "去", eat: "吃", help: "帮助",
+          good: "好的", happy: "开心", nice: "友好", and: "和", because: "因为", with: "和...一起",
+          family: "家庭", friend: "朋友", school: "学校", food: "食物", house: "房子",
+          mother: "妈妈", father: "爸爸", teacher: "老师", water: "水", play: "玩", home: "家"
+        },
+        Ukrainian: {
+          I: "я", My: "мій", Today: "сьогодні", like: "подобається", have: "мати", want: "хотіти",
+          is: "є", likes: "любить", has: "має", go: "йти", eat: "їсти", help: "допомагати",
+          good: "добрий", happy: "щасливий", nice: "гарний", and: "і", because: "тому що", with: "з",
+          family: "сім'я", friend: "друг", school: "школа", food: "їжа", house: "дім", home: "дім"
+        },
+        Vietnamese: {
+          I: "tôi", My: "của tôi", Today: "hôm nay", like: "thích", have: "có", want: "muốn",
+          is: "là", likes: "thích", has: "có", go: "đi", eat: "ăn", help: "giúp đỡ",
+          good: "tốt", happy: "vui", nice: "dễ thương", and: "và", because: "bởi vì", with: "với",
+          family: "gia đình", friend: "bạn bè", school: "trường học", food: "thức ăn", house: "nhà", home: "nhà"
+        }
+      };
+
+      const attachTranslation = (items) => {
+        const langDict = OFFLINE_TRANSLATIONS[state.homeLanguage] || {};
+        return items.map((item) => ({
+          ...item,
+          translation: item.translation || langDict[item.word] || ""
+        }));
+      };
+
+      if (customMeaningQuery) {
+        const q = customMeaningQuery.toLowerCase();
+        const topicLexicon = [
+          { keys: ["hermano", "sister", "brother", "familia", "family", "mom", "dad", "mother", "father", "عائلة", "家"], word: "family", emoji: "🏠", partOfSpeech: "thing / person", explanation: "Parents, children, and relatives." },
+          { keys: ["amigo", "friend", "صديق", "朋友", "друг", "bạn"], word: "friend", emoji: "🤝", partOfSpeech: "thing / person", explanation: "Someone you like and trust." },
+          { keys: ["escuela", "school", "مدرسة", "学校", "школа", "trường", "class", "study"], word: "school", emoji: "🎒", partOfSpeech: "place / time word", explanation: "The place where students learn." },
+          { keys: ["comida", "food", "eat", "hungry", "طعام", "食物", "їжа", "ăn"], word: "food", emoji: "🍎", partOfSpeech: "thing / person", explanation: "Things that people and animals eat." },
+          { keys: ["casa", "home", "house", "live", "بيت", "房子", "дім", "nhà"], word: "house", emoji: "🏡", partOfSpeech: "place / time word", explanation: "A building where a family lives." },
+          { keys: ["feliz", "happy", "joy", "سعيد", "开心", "щасливий", "vui"], word: "happy", emoji: "😊", partOfSpeech: "describing word", explanation: "Feeling glad and smiling inside." },
+          { keys: ["ayudar", "help", "يساعد", "帮助", "допомагати", "giúp"], word: "help", emoji: "🤲", partOfSpeech: "action word", explanation: "To do something kind for someone." },
+          { keys: ["jugar", "play", "sport", "يلعب", "玩"], word: "play", emoji: "⚽", partOfSpeech: "action word", explanation: "To have fun with games or sports." }
+        ];
+        const matched = topicLexicon.filter((entry) => entry.keys.some((k) => q.includes(k)));
+        if (matched.length > 0) {
+          while (matched.length < 3) {
+            matched.push({ word: "good", emoji: "👍", partOfSpeech: "describing word", explanation: "Nice, pleasant, or helpful." });
+          }
+          return attachTranslation(matched.slice(0, 3));
+        }
+      }
+
+      const clean = text.trim().toLowerCase();
+      if (!clean || /[.!?]$/.test(clean)) {
+        return attachTranslation([
+          { word: "I", emoji: "🙋", translation: "", partOfSpeech: "person word", explanation: "Used when talking about yourself." },
+          { word: "My", emoji: "👉", translation: "", partOfSpeech: "helper word", explanation: "Shows that something belongs to you." },
+          { word: "Today", emoji: "📅", translation: "", partOfSpeech: "time word", explanation: "Means on this present day." }
+        ]);
+      }
+
+      const lastWord = clean.split(/\s+/).pop().replace(/[^a-z']/g, "");
+      if (["i", "we", "you", "they"].includes(lastWord)) {
+        return attachTranslation([
+          { word: "like", emoji: "❤️", translation: "", partOfSpeech: "action word", explanation: "To enjoy or feel good about something." },
+          { word: "have", emoji: "🤲", translation: "", partOfSpeech: "action word", explanation: "To own or hold something." },
+          { word: "want", emoji: "✨", translation: "", partOfSpeech: "action word", explanation: "To wish or hope for something." }
+        ]);
+      }
+      if (["he", "she", "it", "mother", "father", "friend", "teacher"].includes(lastWord)) {
+        return attachTranslation([
+          { word: "is", emoji: "💡", translation: "", partOfSpeech: "helper word", explanation: "Describes who or what someone is." },
+          { word: "likes", emoji: "❤️", translation: "", partOfSpeech: "action word", explanation: "Enjoys or feels happy about something." },
+          { word: "has", emoji: "🤲", translation: "", partOfSpeech: "action word", explanation: "Owns or holds something." }
+        ]);
+      }
+      if (["to", "can", "will", "not"].includes(lastWord)) {
+        return attachTranslation([
+          { word: "go", emoji: "🚶", translation: "", partOfSpeech: "action word", explanation: "To move or travel to a place." },
+          { word: "eat", emoji: "🍽️", translation: "", partOfSpeech: "action word", explanation: "To put food in your mouth." },
+          { word: "help", emoji: "🤝", translation: "", partOfSpeech: "action word", explanation: "To make things easier for someone." }
+        ]);
+      }
+      if (["is", "are", "was", "were", "very", "so", "feel"].includes(lastWord)) {
+        return attachTranslation([
+          { word: "good", emoji: "👍", translation: "", partOfSpeech: "describing word", explanation: "Nice, pleasant, or of high quality." },
+          { word: "happy", emoji: "😊", translation: "", partOfSpeech: "describing word", explanation: "Feeling joyful and smiling inside." },
+          { word: "nice", emoji: "🌟", translation: "", partOfSpeech: "describing word", explanation: "Kind, friendly, and pleasant." }
+        ]);
+      }
+      if (["a", "the", "my", "our", "their", "this"].includes(lastWord)) {
+        return attachTranslation([
+          { word: "family", emoji: "🏠", translation: "", partOfSpeech: "thing / person", explanation: "Parents, children, and relatives." },
+          { word: "friend", emoji: "🤝", translation: "", partOfSpeech: "thing / person", explanation: "Someone you like and trust." },
+          { word: "school", emoji: "🎒", translation: "", partOfSpeech: "place / time word", explanation: "The place where students learn." }
+        ]);
+      }
+      if (["in", "at", "on", "from", "near"].includes(lastWord)) {
+        return attachTranslation([
+          { word: "school", emoji: "🎒", translation: "", partOfSpeech: "place / time word", explanation: "The place where students learn." },
+          { word: "home", emoji: "🏠", translation: "", partOfSpeech: "place / time word", explanation: "The place where you live." },
+          { word: "the", emoji: "👉", translation: "", partOfSpeech: "helper word", explanation: "Points to a specific thing or place." }
+        ]);
+      }
+      return attachTranslation([
+        { word: "and", emoji: "➕", translation: "", partOfSpeech: "connecting word", explanation: "Joins two ideas or things together." },
+        { word: "because", emoji: "💡", translation: "", partOfSpeech: "connecting word", explanation: "Tells the reason why something happens." },
+        { word: "with", emoji: "🤝", translation: "", partOfSpeech: "connecting word", explanation: "Together or alongside someone." }
+      ]);
+    }
+
+    async function fetchNextWordSuggestions(customMeaningQuery = "") {
+      if (state.isFetchingWords) return;
+      state.isFetchingWords = true;
+      dom.btnSuggestWords.disabled = true;
+      dom.btnSuggestWords.classList.add("opacity-70");
+      renderSuggestionLoading();
+
+      const currentText = dom.writingArea.value.trim();
+      const activeTopicObj = ELL_TOPICS.find((t) => t.id === state.selectedTopicId);
+      const topicContext = activeTopicObj ? activeTopicObj.title : "Everyday life";
+      const bankWords = state.savedWords.map((w) => w.word).join(", ");
+      const langInstruction =
+        state.homeLanguage !== "none"
+          ? `6. Also include "translation": the simple, accurate translation of the English word in ${state.homeLanguage}.`
+          : `6. Set "translation" to an empty string "".`;
+
+      const systemInstruction = `You are a supportive ESL/ELL writing tutor helping a Beginning English Language Learner (A1/A2 level).
+Your task is to suggest 3 logical next words that naturally continue the student's text.
+
+STRICT RULES:
+1. Every suggested word MUST come exclusively from the 1,000 most common English words (Dolch / General Service List top 1000). Never suggest advanced, rare, or complex vocabulary.
+2. Match the simple syntax, sentence structure, and literacy level of a Beginning English Language Learner. When relevant, consider the student's saved class words: [${bankWords}].
+3. Provide 3 distinct, grammatically valid next-word options (for example: a verb, a noun/pronoun, or a connecting/describing word that fits right after the last word).
+4. For "emoji", provide a single helpful visual picture cue emoji (e.g., "🍎", "🏠", "😊", "🏃", "💡") if the word represents a concrete object, action, or feeling; otherwise return "".
+5. For "partOfSpeech", use ONLY simple, beginner-friendly labels like: "action word", "thing / person", "describing word", "connecting word", "place / time word", or "helper word".
+For "explanation", write a very short, plain-English explanation (5 to 9 words max) that a beginner can immediately understand.
+${langInstruction}`;
+
+      const userPrompt = customMeaningQuery
+        ? `The student is looking for an English word meaning: "${customMeaningQuery}". Current writing context: "${currentText}". Suggest 3 beginner-friendly top-1,000 English words that match this meaning.`
+        : currentText
+        ? `Current topic: "${topicContext}".\nStudent's writing so far: "${currentText}"\n\nSuggest 3 simple next words from the top 1,000 English words.`
+        : `Current topic: "${topicContext}".\nThe student has not started typing yet. Suggest 3 simple starting words (like "I", "My", "Today", "In", or "We") from the top 1,000 English words.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                word: { type: "STRING" },
+                emoji: { type: "STRING" },
+                translation: { type: "STRING" },
+                partOfSpeech: { type: "STRING" },
+                explanation: { type: "STRING" }
+              },
+              required: ["word", "emoji", "translation", "partOfSpeech", "explanation"]
+            }
+          }
+        }
+      };
+
+      try {
+        const suggestions = await fetchGeminiWithBackoff(payload);
+        renderSuggestionCards(suggestions);
+      } catch (err) {
+        renderSuggestionCards(getLocalFallbackSuggestions(currentText, customMeaningQuery));
+      } finally {
+        state.isFetchingWords = false;
+        dom.btnSuggestWords.disabled = false;
+        dom.btnSuggestWords.classList.remove("opacity-70");
+      }
+    }
+
+    function appendWordToWriting(word) {
+      const ta = dom.writingArea;
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+
+      const before = ta.value.substring(0, start);
+      const after = ta.value.substring(end);
+      const trimmedBefore = before.trimEnd();
+
+      const shouldCapitalize =
+        trimmedBefore.length === 0 || /[.!?]$/.test(trimmedBefore);
+
+      let formattedWord = word;
+      if (shouldCapitalize && formattedWord.length > 0) {
+        formattedWord = formattedWord.charAt(0).toUpperCase() + formattedWord.slice(1);
+      } else if (formattedWord.toLowerCase() === "i") {
+        formattedWord = "I";
+      }
+
+      const prefixSpace = trimmedBefore.length === 0 ? "" : " ";
+      const inserted = prefixSpace + formattedWord + " ";
+      const newBefore = trimmedBefore + inserted;
+
+      ta.value = newBefore + after.trimStart();
+      const newCaretPos = newBefore.length;
+
+      hideCaretDropdown();
+      ta.focus();
+      ta.setSelectionRange(newCaretPos, newCaretPos);
+      handleTextChange(true);
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. ACCURATE, FALSE-POSITIVE-FREE SPELL CHECKER
+    // -------------------------------------------------------------------------
+    function renderSpellCheckClean() {
+      dom.spellcheckResults.innerHTML = `
+        <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+          <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-bold">Spelling looks great!</p>
+            <p class="text-xs text-emerald-700">No spelling mistakes found in your writing.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSpellCheckLoading() {
+      dom.spellcheckResults.innerHTML = `
+        <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700">
+          <div class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
+          <p class="text-xs sm:text-sm font-semibold">Checking spelling carefully...</p>
+        </div>
+      `;
+    }
+
+    function replaceMisspelledWord(wrongWord, correction) {
+      const currentText = dom.writingArea.value;
+      const escaped = wrongWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(`\\b${escaped}\\b`);
+
+      let finalCorrection = correction;
+      if (wrongWord[0] === wrongWord[0].toUpperCase() && correction[0]) {
+        finalCorrection = correction[0].toUpperCase() + correction.slice(1);
+      }
+
+      if (regex.test(currentText)) {
+        dom.writingArea.value = currentText.replace(regex, finalCorrection);
+        showToast(`Fixed "${wrongWord}" → "${finalCorrection}"`, "success");
+        handleTextChange(true);
+        runContextSpellCheck(true);
+      }
+    }
+
+    function renderSpellCheckIssues(issues) {
+      if (!Array.isArray(issues) || issues.length === 0) {
+        renderSpellCheckClean();
+        return;
+      }
+
+      const listWrapper = document.createElement("div");
+      listWrapper.className = "flex flex-col gap-2.5";
+
+      issues.forEach((issue) => {
+        const wrongWord = String(issue.wrongWord || "").trim();
+        const correction = String(issue.correction || "").trim();
+        const simpleTip = String(issue.simpleTip || "").trim();
+
+        if (!wrongWord || !correction || wrongWord.toLowerCase() === correction.toLowerCase()) {
+          return;
+        }
+
+        const itemCard = document.createElement("div");
+        itemCard.className =
+          "p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 flex flex-col gap-2";
+
+        itemCard.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-sm">
+              <span class="line-through text-rose-700 font-bold bg-rose-100/80 px-2 py-0.5 rounded-lg">${escapeHtml(wrongWord)}</span>
+              <span class="text-slate-400 font-bold">&rarr;</span>
+              <span class="text-emerald-800 font-extrabold bg-emerald-100 px-2.5 py-0.5 rounded-lg">${escapeHtml(correction)}</span>
+            </div>
+            <button
+              type="button"
+              class="btn-fix-spelling px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer"
+            >
+              Fix It
+            </button>
+          </div>
+          ${simpleTip ? `<p class="text-xs text-slate-700 font-medium">${escapeHtml(simpleTip)}</p>` : ""}
+        `;
+
+        itemCard.querySelector(".btn-fix-spelling").addEventListener("click", () => {
+          replaceMisspelledWord(wrongWord, correction);
+        });
+
+        listWrapper.appendChild(itemCard);
+      });
+
+      if (listWrapper.children.length === 0) {
+        renderSpellCheckClean();
+      } else {
+        dom.spellcheckResults.innerHTML = "";
+        dom.spellcheckResults.appendChild(listWrapper);
+      }
+    }
+
+    function runOfflineSpellCheck(text) {
+      const COMMON_ELL_TYPOS = {
+        becuase: { correction: "because", simpleTip: "Remember: b-e-c-a-u-s-e." },
+        becouse: { correction: "because", simpleTip: "Spell it with 'au': because." },
+        frend: { correction: "friend", simpleTip: "Friend has an 'i' before 'e': f-r-i-e-n-d." },
+        freind: { correction: "friend", simpleTip: "Put 'i' before 'e': friend." },
+        skool: { correction: "school", simpleTip: "School starts with s-c-h." },
+        scool: { correction: "school", simpleTip: "Add an 'h' after 'c': school." },
+        teh: { correction: "the", simpleTip: "Switch the letters to spell 'the'." },
+        liek: { correction: "like", simpleTip: "Switch 'e' and 'k' to spell 'like'." },
+        waht: { correction: "what", simpleTip: "Put 'h' right after 'w': what." },
+        whit: { correction: "with", simpleTip: "End with 'th': with." },
+        wiht: { correction: "with", simpleTip: "End with 'th': with." },
+        hav: { correction: "have", simpleTip: "Add a silent 'e' at the end: have." },
+        lov: { correction: "love", simpleTip: "Add a silent 'e' at the end: love." },
+        famly: { correction: "family", simpleTip: "Add an 'i' in the middle: f-a-m-i-l-y." },
+        familly: { correction: "family", simpleTip: "Use just one 'l': family." },
+        techer: { correction: "teacher", simpleTip: "Teacher has 'ea' in the middle." },
+        peeple: { correction: "people", simpleTip: "Spell it p-e-o-p-l-e." },
+        pepole: { correction: "people", simpleTip: "Spell it p-e-o-p-l-e." },
+        hapy: { correction: "happy", simpleTip: "Happy has two p's: h-a-p-p-y." },
+        favrite: { correction: "favorite", simpleTip: "Include the 'o': f-a-v-o-r-i-t-e." },
+        favrit: { correction: "favorite", simpleTip: "Spell it f-a-v-o-r-i-t-e." },
+        tommorow: { correction: "tomorrow", simpleTip: "One 'm' and two r's: tomorrow." },
+        tomorow: { correction: "tomorrow", simpleTip: "Use two r's: t-o-m-o-r-r-o-w." },
+        diffrent: { correction: "different", simpleTip: "Add an 'e' after 'f': different." },
+        alway: { correction: "always", simpleTip: "Always ends with an 's'." },
+        realy: { correction: "really", simpleTip: "Really has two l's: r-e-a-l-l-y." },
+        verry: { correction: "very", simpleTip: "Very has only one 'r'." },
+        gud: { correction: "good", simpleTip: "Use double 'o': g-o-o-d." },
+        goin: { correction: "going", simpleTip: "Add a 'g' at the end: going." },
+        playin: { correction: "playing", simpleTip: "Add a 'g' at the end: playing." },
+        eatin: { correction: "eating", simpleTip: "Add a 'g' at the end: eating." },
+        studing: { correction: "studying", simpleTip: "Keep the 'y': s-t-u-d-y-i-n-g." },
+        writng: { correction: "writing", simpleTip: "Add the 'i': w-r-i-t-i-n-g." },
+        writting: { correction: "writing", simpleTip: "Use just one 't': writing." }
+      };
+
+      const issues = [];
+      const seen = new Set();
+      const words = text.match(/\b[A-Za-z']+\b/g) || [];
+      words.forEach((rawWord) => {
+        const lower = rawWord.toLowerCase();
+        if (COMMON_ELL_TYPOS[lower] && !seen.has(lower)) {
+          seen.add(lower);
+          issues.push({
+            wrongWord: rawWord,
+            correction: COMMON_ELL_TYPOS[lower].correction,
+            simpleTip: COMMON_ELL_TYPOS[lower].simpleTip
+          });
+        }
+      });
+      return issues;
+    }
+
+    async function runContextSpellCheck(force = false) {
+      const text = dom.writingArea.value.trim();
+      if (!text) {
+        state.lastCheckedText = "";
+        renderSpellCheckClean();
+        return;
+      }
+
+      if (!force && text === state.lastCheckedText) return;
+      if (state.isFetchingSpelling) return;
+
+      state.isFetchingSpelling = true;
+      state.lastCheckedText = text;
+      renderSpellCheckLoading();
+
+      const systemInstruction = `You are a highly accurate, supportive spelling checker for Beginning English Language Learners (ELLs).
+Analyze the student's text for genuine spelling errors ONLY.
+
+CRITICAL FALSE-POSITIVE PREVENTION RULES:
+1. NEVER flag valid English words, even if simple or repetitive.
+2. NEVER flag valid English contractions (such as I'm, don't, can't, won't, it's, we're, they're, didn't, isn't, wasn't, she's, he's).
+3. NEVER flag valid plural nouns (e.g., friends, families, classes, boxes) or valid verb forms/past tense (e.g., walked, studied, goes, eating, played).
+4. NEVER flag capitalized proper nouns such as personal names (e.g., Maria, Ahmed, Juan, Lin), cities, countries, languages, schools, or cultural foods.
+5. Ignore an unfinished word at the very end of the text if the student is still actively typing without a trailing space or punctuation.
+6. Only flag genuine misspellings (e.g., "becuase" -> "because", "frend" -> "friend", "skool" -> "school", "teh" -> "the").
+7. Keep "simpleTip" encouraging, short (under 12 words), and written in easy English.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: `Check this student text for genuine spelling mistakes:\n\n"${text}"` }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              issues: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    wrongWord: { type: "STRING" },
+                    correction: { type: "STRING" },
+                    simpleTip: { type: "STRING" }
+                  },
+                  required: ["wrongWord", "correction", "simpleTip"]
+                }
+              }
+            },
+            required: ["issues"]
+          }
+        }
+      };
+
+      try {
+        const result = await fetchGeminiWithBackoff(payload);
+        renderSpellCheckIssues(result.issues || []);
+      } catch (err) {
+        renderSpellCheckIssues(runOfflineSpellCheck(text));
+      } finally {
+        state.isFetchingSpelling = false;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. TOPICS & SCAFFOLDED SENTENCE STARTERS
+    // -------------------------------------------------------------------------
+    function renderTopicsAndStarters() {
+      dom.topicsGrid.innerHTML = "";
+
+      ELL_TOPICS.forEach((topic) => {
+        const isSelected = topic.id === state.selectedTopicId;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = isSelected
+          ? "flex items-center gap-2 px-3 py-2.5 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold shadow-sm transition text-left cursor-pointer"
+          : "flex items-center gap-2 px-3 py-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-800 border border-slate-200 hover:border-indigo-200 text-xs sm:text-sm font-semibold transition text-left cursor-pointer";
+
+        btn.innerHTML = `
+          <span class="text-base shrink-0" aria-hidden="true">${topic.icon}</span>
+          <span class="truncate">${escapeHtml(topic.title)}</span>
+        `;
+
+        btn.addEventListener("click", () => {
+          state.selectedTopicId = topic.id;
+          renderTopicsAndStarters();
+        });
+
+        dom.topicsGrid.appendChild(btn);
+      });
+
+      const activeTopic = ELL_TOPICS.find((t) => t.id === state.selectedTopicId) || ELL_TOPICS[0];
+      dom.activeTopicTitle.textContent = `${activeTopic.icon} Starters for: ${activeTopic.title}`;
+
+      dom.startersList.innerHTML = "";
+      activeTopic.starters.forEach((starter) => {
+        const row = document.createElement("div");
+        row.className =
+          "flex items-center justify-between gap-2 bg-white hover:bg-indigo-50/80 border border-indigo-100 hover:border-indigo-300 rounded-xl px-3 py-2.5 shadow-2xs transition";
+
+        const insertBtn = document.createElement("button");
+        insertBtn.type = "button";
+        insertBtn.className =
+          "flex-1 text-left text-xs sm:text-sm font-semibold text-slate-800 hover:text-indigo-800 cursor-pointer";
+        insertBtn.textContent = starter + "...";
+        insertBtn.title = "Click to add this sentence starter to your writing";
+
+        insertBtn.addEventListener("click", () => {
+          insertSentenceStarter(starter);
+        });
+
+        const listenBtn = document.createElement("button");
+        listenBtn.type = "button";
+        listenBtn.className =
+          "w-7 h-7 rounded-lg bg-slate-100 hover:bg-indigo-600 text-slate-600 hover:text-white flex items-center justify-center shrink-0 transition cursor-pointer";
+        listenBtn.title = "Listen to this sentence starter";
+        listenBtn.setAttribute("aria-label", `Listen to ${starter}`);
+        listenBtn.innerHTML = `
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414z" />
+          </svg>
+        `;
+        listenBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          speakText(starter, 0.75, false);
+        });
+
+        row.appendChild(insertBtn);
+        row.appendChild(listenBtn);
+        dom.startersList.appendChild(row);
+      });
+    }
+
+    function insertSentenceStarter(starter) {
+      const current = dom.writingArea.value.trimEnd();
+      if (current.length === 0) {
+        dom.writingArea.value = starter;
+      } else {
+        const needsPeriod = !/[.!?]$/.test(current);
+        dom.writingArea.value = current + (needsPeriod ? ". " : " ") + starter;
+      }
+
+      dom.writingArea.focus();
+      const wordsNow = countWords(dom.writingArea.value);
+      state.lastSuggestedWordCount = wordsNow;
+      state.typedWordsSinceTrigger = 0;
+      handleTextChange(true);
+      fetchNextWordSuggestions();
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. PERSONAL WORD BANK, GOAL TRACKER, SENTENCE CHECK & VOICE INPUT
+    // -------------------------------------------------------------------------
+    function renderWordBank() {
+      dom.wordBankList.innerHTML = "";
+      if (state.savedWords.length === 0) {
+        dom.wordBankList.innerHTML = `<p class="text-xs text-slate-400">No saved words yet. Star a suggested word or add one above!</p>`;
+        return;
+      }
+
+      state.savedWords.forEach((item) => {
+        const chip = document.createElement("div");
+        chip.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs sm:text-sm font-bold text-slate-800 transition";
+
+        const insertBtn = document.createElement("button");
+        insertBtn.type = "button";
+        insertBtn.className = "cursor-pointer flex items-center gap-1";
+        insertBtn.innerHTML = `${item.emoji ? `<span>${escapeHtml(item.emoji)}</span>` : ""}<span>${escapeHtml(item.word)}</span>`;
+        insertBtn.title = item.gloss ? `Meaning: ${item.gloss} (Click to insert)` : "Click to insert word";
+        insertBtn.addEventListener("click", () => appendWordToWriting(item.word));
+
+        const listenBtn = document.createElement("button");
+        listenBtn.type = "button";
+        listenBtn.className = "text-indigo-600 hover:text-indigo-800 px-0.5 cursor-pointer";
+        listenBtn.textContent = "🔊";
+        listenBtn.title = `Listen to ${item.word}`;
+        listenBtn.addEventListener("click", () => speakText(item.word, 0.75, false));
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "text-slate-400 hover:text-rose-600 ml-0.5 cursor-pointer font-bold";
+        removeBtn.textContent = "×";
+        removeBtn.title = "Remove from Word Bank";
+        removeBtn.addEventListener("click", () => {
+          state.savedWords = state.savedWords.filter((w) => w.word.toLowerCase() !== item.word.toLowerCase());
+          renderWordBank();
+        });
+
+        chip.appendChild(insertBtn);
+        chip.appendChild(listenBtn);
+        chip.appendChild(removeBtn);
+        dom.wordBankList.appendChild(chip);
+      });
+    }
+
+    function toggleWordInBank(word, emoji = "", gloss = "") {
+      const existingIdx = state.savedWords.findIndex((w) => w.word.toLowerCase() === word.toLowerCase());
+      if (existingIdx >= 0) {
+        state.savedWords.splice(existingIdx, 1);
+        showToast(`Removed "${word}" from My Word Bank.`, "info");
+      } else {
+        state.savedWords.unshift({ word, emoji, gloss });
+        showToast(`Saved "${word}" to My Word Bank!`, "success");
+      }
+      renderWordBank();
+    }
+
+    function updateGoalProgress(sentences) {
+      dom.goalTargetLabel.textContent = state.sentenceGoal;
+      const pct = Math.min(100, Math.round((sentences / state.sentenceGoal) * 100));
+      dom.goalProgressBar.style.width = `${pct}%`;
+
+      if (sentences >= state.sentenceGoal && sentences > 0) {
+        dom.goalCelebrationMsg.classList.remove("hidden");
+      } else {
+        dom.goalCelebrationMsg.classList.add("hidden");
+      }
+    }
+
+    function runGentleSentenceCheck() {
+      const raw = dom.writingArea.value;
+      if (!raw.trim()) {
+        showToast("Write a sentence first to check capital letters and periods!", "info");
+        return;
+      }
+
+      let fixed = raw;
+      fixed = fixed.replace(/\bi\b/g, "I");
+      fixed = fixed.replace(/^(\s*)([a-z])/, (_, sp, ch) => sp + ch.toUpperCase());
+      fixed = fixed.replace(/([.!?]\s+)([a-z])/g, (_, punctSpace, ch) => punctSpace + ch.toUpperCase());
+      if (!/[.!?]\s*$/.test(fixed)) {
+        fixed = fixed.trimEnd() + ".";
+      }
+
+      dom.sentenceCheckResults.classList.remove("hidden");
+      if (fixed === raw) {
+        dom.sentenceCheckResults.innerHTML = `
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-bold text-emerald-900">
+            ✨ Great job! Every sentence starts with a capital letter and ends with punctuation.
+          </div>
+        `;
+      } else {
+        dom.sentenceCheckResults.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-bold text-indigo-950">Capital Letter &amp; Period Tip:</span>
+              <button
+                id="btn-apply-sentence-fix"
+                type="button"
+                class="px-3 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer"
+              >
+                Fix Capital Letters &amp; Periods
+              </button>
+            </div>
+            <p class="text-xs text-slate-700 bg-white p-2.5 rounded-xl border border-indigo-100">${escapeHtml(fixed)}</p>
+          </div>
+        `;
+        document.getElementById("btn-apply-sentence-fix").addEventListener("click", () => {
+          dom.writingArea.value = fixed;
+          dom.sentenceCheckResults.classList.add("hidden");
+          handleTextChange(false);
+          showToast("Updated capital letters and periods!", "success");
+        });
+      }
+    }
+
+    function initSpeechToText() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        dom.btnSpeakToWrite.addEventListener("click", () => {
+          showToast("Voice-to-Text works best in Chrome or Edge browsers.", "warning");
+        });
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      state.recognition = recognition;
+
+      recognition.onstart = () => {
+        state.isListeningMic = true;
+        dom.micDot.className = "w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping";
+        dom.micLabel.textContent = "Listening... Speak now";
+        dom.btnSpeakToWrite.classList.add("bg-rose-50", "border-rose-300", "text-rose-800");
+      };
+
+      recognition.onresult = (event) => {
+        const spoken = event.results?.[0]?.[0]?.transcript || "";
+        if (spoken.trim()) {
+          const current = dom.writingArea.value.trimEnd();
+          const formatted = spoken.charAt(0).toUpperCase() + spoken.slice(1);
+          dom.writingArea.value = current ? `${current} ${formatted} ` : `${formatted} `;
+          handleTextChange(false);
+          showToast(`Added: "${formatted}"`, "success");
+        }
+      };
+
+      recognition.onerror = () => {
+        showToast("Could not hear audio clearly. Check your microphone and try again.", "warning");
+      };
+
+      recognition.onend = () => {
+        state.isListeningMic = false;
+        dom.micDot.className = "w-2 h-2 rounded-full bg-slate-400";
+        dom.micLabel.textContent = "🎙️ Speak to Write";
+        dom.btnSpeakToWrite.classList.remove("bg-rose-50", "border-rose-300", "text-rose-800");
+      };
+
+      dom.btnSpeakToWrite.addEventListener("click", () => {
+        if (state.isListeningMic) {
+          recognition.stop();
+        } else {
+          recognition.start();
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. MAIN INPUT HANDLER & EVENT LISTENERS
+    // -------------------------------------------------------------------------
+    function handleTextChange(fromAutomatedInsert = false) {
+      const text = dom.writingArea.value;
+      const words = countWords(text);
+      const sentences = countSentences(text);
+
+      dom.wordCount.textContent = words;
+      dom.sentenceCount.textContent = sentences;
+      updateGoalProgress(sentences);
+
+      const autoEnabled = dom.toggleAutoWords.checked;
+      const endedWithSpaceOrPunct = /[\s.!?]$/.test(text);
+
+      if (fromAutomatedInsert) {
+        state.lastSuggestedWordCount = words;
+        state.typedWordsSinceTrigger = 0;
+        updateWordProgressDots(words);
+        return;
+      }
+
+      if (words < state.lastSuggestedWordCount) {
+        state.lastSuggestedWordCount = words;
+        state.typedWordsSinceTrigger = 0;
+        hideCaretDropdown();
+      } else {
+        const diff = words - state.lastSuggestedWordCount;
+        const completedTypedWords = endedWithSpaceOrPunct ? diff : Math.max(0, diff - 1);
+        state.typedWordsSinceTrigger = completedTypedWords;
+
+        if (autoEnabled && completedTypedWords >= 3) {
+          state.lastSuggestedWordCount = words;
+          state.typedWordsSinceTrigger = 3;
+          updateWordProgressDots(words);
+          fetchNextWordSuggestions();
+          state.typedWordsSinceTrigger = 0;
+        } else {
+          if (state.isDropdownOpen && diff > 0) {
+            hideCaretDropdown();
+          }
+        }
+      }
+
+      updateWordProgressDots(words);
+
+      if (state.isDropdownOpen) {
+        positionCaretDropdown();
+      }
+
+      clearTimeout(state.spellCheckTimer);
+      if (!text.trim()) {
+        hideCaretDropdown();
+        renderSpellCheckClean();
+      } else {
+        state.spellCheckTimer = setTimeout(() => {
+          runContextSpellCheck(false);
+        }, 1300);
+      }
+    }
+
+    dom.writingArea.addEventListener("input", () => handleTextChange(false));
+
+    dom.writingArea.addEventListener("scroll", () => {
+      if (state.isDropdownOpen) positionCaretDropdown();
+    });
+    dom.writingArea.addEventListener("click", () => {
+      if (state.isDropdownOpen) positionCaretDropdown();
+    });
+    window.addEventListener("resize", () => {
+      if (state.isDropdownOpen) positionCaretDropdown();
+    });
+
+    dom.btnCloseDropdown.addEventListener("click", () => {
+      hideCaretDropdown();
+      dom.writingArea.focus();
+    });
+
+    dom.writingArea.addEventListener("keydown", (e) => {
+      if (!state.isDropdownOpen || state.currentSuggestions.length === 0) return;
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        state.highlightedIndex = (state.highlightedIndex + 1) % state.currentSuggestions.length;
+        updateDropdownHighlight();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        state.highlightedIndex =
+          (state.highlightedIndex - 1 + state.currentSuggestions.length) % state.currentSuggestions.length;
+        updateDropdownHighlight();
+      } else if (e.key === "Enter" || e.key === "Tab") {
+        e.preventDefault();
+        const chosen = state.currentSuggestions[state.highlightedIndex];
+        if (chosen && chosen.word) {
+          appendWordToWriting(chosen.word);
+        }
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        hideCaretDropdown();
+      }
+    });
+
+    dom.displayModeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setDisplayMode(btn.dataset.displayMode);
+      });
+    });
+
+    dom.btnSuggestWords.addEventListener("click", () => {
+      state.lastSuggestedWordCount = countWords(dom.writingArea.value);
+      state.typedWordsSinceTrigger = 0;
+      updateWordProgressDots(state.lastSuggestedWordCount);
+      fetchNextWordSuggestions();
+    });
+
+    dom.btnCheckSpelling.addEventListener("click", () => {
+      runContextSpellCheck(true);
+    });
+
+    dom.btnReadAll.addEventListener("click", () => {
+      speakText(dom.writingArea.value, null, true);
+    });
+
+    dom.btnReadLast.addEventListener("click", () => {
+      const last = getLastSentence(dom.writingArea.value);
+      speakText(last, null, true);
+    });
+
+    dom.btnStopSpeech.addEventListener("click", stopSpeech);
+
+    dom.btnSpeedToggle.addEventListener("click", () => {
+      if (state.speechRate === 0.75) {
+        state.speechRate = 1.0;
+        dom.speedLabel.textContent = "Normal Speed (1.0x)";
+      } else {
+        state.speechRate = 0.75;
+        dom.speedLabel.textContent = "Slow & Clear (0.75x)";
+      }
+      showToast(`Reading speed set to ${dom.speedLabel.textContent}`, "info");
+    });
+
+    dom.btnCopy.addEventListener("click", () => {
+      const text = dom.writingArea.value;
+      if (!text.trim()) {
+        showToast("Nothing to copy yet — write a sentence first!", "info");
+        return;
+      }
+
+      dom.writingArea.select();
+      dom.writingArea.setSelectionRange(0, 99999);
+      try {
+        const successful = document.execCommand("copy");
+        if (successful) {
+          showToast("Copied your writing to clipboard!", "success");
+        } else {
+          showToast("Select your text and press Ctrl+C / Cmd+C to copy.", "warning");
+        }
+      } catch (err) {
+        showToast("Select your text and press Ctrl+C / Cmd+C to copy.", "warning");
+      }
+      window.getSelection()?.removeAllRanges();
+    });
+
+    dom.btnClear.addEventListener("click", () => {
+      if (!dom.writingArea.value.trim()) {
+        dom.writingArea.value = "";
+        hideCaretDropdown();
+        handleTextChange(false);
+        return;
+      }
+      dom.clearConfirmBar.classList.remove("hidden");
+    });
+
+    dom.btnConfirmClear.addEventListener("click", () => {
+      stopSpeech();
+      hideCaretDropdown();
+      dom.writingArea.value = "";
+      state.lastSuggestedWordCount = 0;
+      state.typedWordsSinceTrigger = 0;
+      state.lastCheckedText = "";
+      dom.clearConfirmBar.classList.add("hidden");
+      handleTextChange(false);
+      showToast("All writing cleared.", "info");
+    });
+
+    dom.btnCancelClear.addEventListener("click", () => {
+      dom.clearConfirmBar.classList.add("hidden");
+    });
+
+    dom.btnSurpriseTopic.addEventListener("click", () => {
+      const otherTopics = ELL_TOPICS.filter((t) => t.id !== state.selectedTopicId);
+      const randomTopic = otherTopics[Math.floor(Math.random() * otherTopics.length)];
+      if (randomTopic) {
+        state.selectedTopicId = randomTopic.id;
+        renderTopicsAndStarters();
+        showToast(`New topic: ${randomTopic.title}`, "info");
+      }
+    });
+
+    dom.homeLanguageSelect.addEventListener("change", (e) => {
+      state.homeLanguage = e.target.value;
+      if (state.homeLanguage === "none") {
+        showToast("Switched to English-only suggestions.", "info");
+      } else {
+        showToast(`Showing ${state.homeLanguage} translations on word ideas!`, "success");
+      }
+      if (state.currentSuggestions.length > 0) {
+        fetchNextWordSuggestions();
+      }
+    });
+
+    dom.punctButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const punct = btn.dataset.punct;
+        const trimmed = dom.writingArea.value.trimEnd();
+        if (!trimmed) {
+          showToast("Write a few words first before ending the sentence!", "info");
+          return;
+        }
+        const cleaned = trimmed.replace(/[.!?]+$/, "");
+        dom.writingArea.value = cleaned + punct + " ";
+        dom.writingArea.focus();
+        handleTextChange(false);
+      });
+    });
+
+    dom.btnChangeGoal.addEventListener("click", () => {
+      const goals = [3, 5, 8, 10];
+      const nextIdx = (goals.indexOf(state.sentenceGoal) + 1) % goals.length;
+      state.sentenceGoal = goals[nextIdx];
+      updateGoalProgress(countSentences(dom.writingArea.value));
+      showToast(`Writing goal set to ${state.sentenceGoal} sentences!`, "info");
+    });
+
+    dom.btnFindWord.addEventListener("click", () => {
+      const query = dom.wordFinderInput.value.trim();
+      if (!query) {
+        showToast("Type a word in your language or a simple meaning first!", "info");
+        return;
+      }
+      fetchNextWordSuggestions(query);
+      showToast(`Finding 3 beginner English words for "${query}"...`, "info");
+    });
+
+    dom.wordFinderInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        dom.btnFindWord.click();
+      }
+    });
+
+    dom.btnSentenceCheck.addEventListener("click", runGentleSentenceCheck);
+
+    dom.btnAddCustomWord.addEventListener("click", () => {
+      const rawWord = dom.customWordInput.value.trim();
+      if (!rawWord) return;
+      toggleWordInBank(rawWord, "📌", "Class vocabulary word");
+      dom.customWordInput.value = "";
+    });
+
+    dom.customWordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        dom.btnAddCustomWord.click();
+      }
+    });
+
+    dom.btnPrintWorksheet.addEventListener("click", () => {
+      const activeTopic = ELL_TOPICS.find((t) => t.id === state.selectedTopicId);
+      const text = dom.writingArea.value.trim() || "(No writing entered yet)";
+      dom.printDate.textContent = new Date().toLocaleDateString();
+      dom.printTopic.textContent = activeTopic ? activeTopic.title : "Free Writing";
+      dom.printBodyText.textContent = text;
+      dom.printStats.textContent = `${countWords(text)} words • ${countSentences(text)} sentences`;
+      dom.printModal.classList.remove("hidden");
+    });
+
+    dom.btnClosePrintModal.addEventListener("click", () => dom.printModal.classList.add("hidden"));
+    dom.btnCancelPrint.addEventListener("click", () => dom.printModal.classList.add("hidden"));
+    dom.btnTriggerWindowPrint.addEventListener("click", () => window.print());
+
+    // Teacher Class Link & Optional API Key Controls
+    dom.btnCopyClassLink.addEventListener("click", () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set("topic", state.selectedTopicId);
+      const customWords = state.savedWords.map((w) => w.word).join(",");
+      if (customWords) {
+        url.searchParams.set("words", customWords);
+      }
+      const tempInput = document.createElement("input");
+      tempInput.value = url.toString();
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      tempInput.remove();
+      showToast("Class link copied! Paste it into Google Classroom or email.", "success");
+    });
+
+    dom.btnToggleAiKey.addEventListener("click", () => {
+      dom.aiKeyDrawer.classList.toggle("hidden");
+      dom.teacherApiKeyInput.value = getActiveApiKey();
+    });
+
+    dom.btnSaveApiKey.addEventListener("click", () => {
+      const val = dom.teacherApiKeyInput.value.trim();
+      try {
+        localStorage.setItem("ell_helper_gemini_key", val);
+        showToast("Saved Teacher AI Key on this device!", "success");
+        dom.aiKeyDrawer.classList.add("hidden");
+      } catch (e) {
+        showToast("Could not save key in this browser.", "warning");
+      }
+    });
+
+    dom.btnClearApiKey.addEventListener("click", () => {
+      try {
+        localStorage.removeItem("ell_helper_gemini_key");
+        dom.teacherApiKeyInput.value = "";
+        showToast("Removed Teacher AI Key. Using built-in offline mode.", "info");
+      } catch (e) {}
+    });
+
+    function loadClassParamsFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const topicParam = params.get("topic");
+        if (topicParam && ELL_TOPICS.some((t) => t.id === topicParam)) {
+          state.selectedTopicId = topicParam;
+        }
+        const wordsParam = params.get("words");
+        if (wordsParam) {
+          const list = wordsParam
+            .split(",")
+            .map((w) => w.trim())
+            .filter(Boolean);
+          if (list.length > 0) {
+            state.savedWords = list.map((w) => ({
+              word: w,
+              emoji: "📌",
+              gloss: "Class vocabulary word"
+            }));
+          }
+        }
+      } catch (e) {}
+    }
+
+    dom.btnSampleText.addEventListener("click", () => {
+      state.selectedTopicId = "family";
+      renderTopicsAndStarters();
+      dom.writingArea.value =
+        "In my family, there are four people. I live in a house with my mother, my father, and my sister. My frend Maria comes to visit us becuase we like to cook together. ";
+      const words = countWords(dom.writingArea.value);
+      state.lastSuggestedWordCount = words;
+      state.typedWordsSinceTrigger = 0;
+      handleTextChange(true);
+      fetchNextWordSuggestions();
+      runContextSpellCheck(true);
+      showToast("Loaded example paragraph! Try the cursor dropdown and spell check.", "info");
+    });
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadClassParamsFromUrl();
+      setDisplayMode("cursor");
+      renderTopicsAndStarters();
+      renderWordBank();
+      updateWordProgressDots(0);
+      updateGoalProgress(0);
+      initSpeechToText();
+    });
+  </script>
+</body>
+</html>
